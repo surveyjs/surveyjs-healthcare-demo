@@ -21,7 +21,7 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      command: `npx vite --port ${WEB_PORT} --strictPort`,
+      command: `npx vite --port ${WEB_PORT} --host 127.0.0.1 --strictPort`,
       url: `http://localhost:${WEB_PORT}`,
       env: { API_PORT: String(API_PORT) },
       reuseExistingServer: false,

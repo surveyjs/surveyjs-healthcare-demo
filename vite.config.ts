@@ -10,6 +10,9 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+      // The linked survey-react-ui carries its own React 17. Creator's prebundle
+      // followed that copy, and React 19 refuses the elements it creates.
+      dedupe: ['react', 'react-dom'],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

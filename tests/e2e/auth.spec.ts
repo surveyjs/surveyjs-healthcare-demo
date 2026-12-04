@@ -12,7 +12,7 @@ test('app is gated by the login screen', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Clinic Portal Sign In' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
   // No patient data before signing in
-  await expect(page.getByRole('link', { name: 'Open Profile: Emma Thompson' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open Profile: Emma Thompson' })).toHaveCount(0);
 });
 
 test('roster quick sign-in fills credentials and logs in a doctor', async ({ page }) => {
@@ -28,7 +28,7 @@ test('roster quick sign-in fills credentials and logs in a doctor', async ({ pag
   await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page.locator('.account')).toContainText('Dr. Sarah Miller');
-  await expect(page.getByRole('link', { name: 'Open Profile: Emma Thompson' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Profile: Emma Thompson' })).toBeVisible();
 });
 
 test('a patient from the roster can sign in with manual credentials', async ({ page }) => {

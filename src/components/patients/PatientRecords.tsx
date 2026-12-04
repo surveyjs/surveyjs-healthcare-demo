@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { RecordBrowser } from '../RecordBrowser';
 import { AppointmentRequest } from '../../types/appointmentRequest';
 import { Prescription, Visit } from '../../types/patient';
-import { buttonClass, cx, Pill } from '../../ui/components';
+import { buttonClass, cx } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { formatDate, toIsoDate, todayIso } from '../../ui/format';
 
@@ -131,97 +132,87 @@ interface MedicationListProps {
   onView?: (prescription: Prescription) => void;
 }
 
+const PRESCRIPTION_COLUMNS = [
+  { name: 'medication', title: 'Medication', cellType: 'text', readOnly: true },
+  { name: 'dosage', title: 'Dosage', cellType: 'text', readOnly: true },
+  { name: 'frequency', title: 'Frequency', cellType: 'text', readOnly: true },
+  { name: 'startDate', title: 'Start date', cellType: 'text', inputType: 'date', readOnly: true },
+  { name: 'endDate', title: 'End date', cellType: 'text', readOnly: true },
+  { name: 'status', title: 'Status', cellType: 'dropdown', choices: ['Active', 'Completed'], readOnly: true },
+];
+
 export const MedicationList: React.FC<MedicationListProps> = ({ prescriptions, onEdit, onView }) => {
-  const readOnly = !!onView;
+  const records = useMemo(
+    () =>
+      prescriptions.map((rx) => ({
+        id: rx.id,
+        cells: {
+          medication: rx.medication,
+          dosage: rx.dosage || '—',
+          frequency: rx.frequency || '—',
+          startDate: toIsoDate(rx.startDate),
+          endDate: rx.endDate ? formatDate(rx.endDate) : 'Ongoing',
+          status: rx.status,
+        },
+      })),
+    [prescriptions],
+  );
+  if (!prescriptions.length) return <p className="p-5 text-muted-foreground md:px-6">No prescriptions recorded yet.</p>;
   return (
-    <div className={RECORD_LIST_CLASS}>
-      {prescriptions.length ? (
-        prescriptions.map((rx) => {
-          const Group = readOnly ? 'span' : 'div';
-          const Title = readOnly ? 'span' : 'h3';
-          const Text = readOnly ? 'span' : 'p';
-          const content = (
-            <>
-              <Group className="flex flex-wrap items-center gap-2">
-                <Title className="min-w-30 flex-1 text-[13px] leading-normal font-semibold wrap-anywhere">
-                  {rx.medication}
-                </Title>
-                <Pill tone={rx.status === 'Completed' ? 'neutral' : 'brand'}>{rx.status}</Pill>
-                {readOnly && <Icon name="chevron-right" className="size-4 text-primary" />}
-              </Group>
-              <Group className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs leading-[1.7]">
-                <Text>
-                  <Label>Dosage:</Label> {rx.dosage || '—'}
-                </Text>
-                <Text>
-                  <Label>Frequency:</Label> {rx.frequency || '—'}
-                </Text>
-                <Text>
-                  <Label>Start date:</Label> {formatDate(rx.startDate)}
-                </Text>
-                <Text>
-                  <Label>End date:</Label> {rx.endDate ? formatDate(rx.endDate) : 'Ongoing'}
-                </Text>
-              </Group>
-              {rx.instructions && <Text className={RECORD_NOTE_CLASS}>{rx.instructions}</Text>}
-              {!readOnly && onEdit && rx.status === 'Active' && (
-                <div className={ACTIONS_CLASS}>
-                  <button
-                    type="button"
-                    className={buttonClass('outline', 'sm', 'w-full')}
-                    aria-label={`Edit Prescription: ${rx.medication}`}
-                    onClick={() => onEdit(rx)}
-                  >
-                    <Icon name="edit-2" />
-                    Edit Prescription
-                  </button>
-                </div>
-              )}
-            </>
-          );
-          return readOnly ? (
-            <button
-              key={rx.id}
-              type="button"
-              className={cx(RECORD_CLASS, INTERACTIVE_RECORD_CLASS, 'block')}
-              aria-haspopup="dialog"
-              aria-label={`View medication: ${rx.medication}`}
-              onClick={() => onView!(rx)}
-            >
-              {content}
-            </button>
-          ) : (
-            <article key={rx.id} className={RECORD_CLASS}>
-              {content}
-            </article>
-          );
-        })
-      ) : (
-        <p className="text-muted-foreground">No prescriptions recorded yet.</p>
-      )}
-    </div>
+    <RecordBrowser
+      kind="matrix"
+      hostId="records-prescriptions"
+      records={records}
+      columns={PRESCRIPTION_COLUMNS}
+      pageSize={5}
+      getRowActions={(id) => {
+        const rx = prescriptions.find((item) => item.id === id);
+        if (!rx) return [];
+        if (onView) {
+          return [{ id: 'view-medication', title: `View medication: ${rx.medication}`, run: () => onView(rx) }];
+        }
+        if (onEdit && rx.status === 'Active') {
+          return [{ id: 'edit-prescription', title: `Edit Prescription: ${rx.medication}`, run: () => onEdit(rx) }];
+        }
+        return [];
+      }}
+    />
   );
 };
 
-export const AppointmentList: React.FC<{ requests: AppointmentRequest[] }> = ({ requests }) =>
-  requests.length ? (
-    <div className="flex flex-col gap-3">
-      {requests.map((request) => {
+const APPOINTMENT_COLUMNS = [
+  { name: 'patient', title: 'Patient', cellType: 'text', readOnly: true },
+  { name: 'date', title: 'Preferred date', cellType: 'text', readOnly: true },
+  { name: 'time', title: 'Preferred time', cellType: 'text', readOnly: true },
+  { name: 'reason', title: 'Reason', cellType: 'text', readOnly: true },
+];
+
+export const AppointmentList: React.FC<{ requests: AppointmentRequest[] }> = ({ requests }) => {
+  const records = useMemo(
+    () =>
+      requests.map((request) => {
         const data = request.requestData as Record<string, string | undefined>;
-        return (
-          <article key={request.id} className={cx('appointment-request', ROW_CARD_CLASS, 'border-border')}>
-            <div className="min-w-0 flex-1 wrap-anywhere">
-              <h3 className={ROW_CARD_TITLE_CLASS}>{data.patient_name || request.patientName}</h3>
-              <p className={ROW_CARD_TEXT_CLASS}>
-                {formatDate(data.preferred_date)} · {data.preferred_time || 'No preference'}
-              </p>
-              <p className={ROW_CARD_TEXT_CLASS}>{data.reason_for_appointment}</p>
-            </div>
-            <Pill>Requested</Pill>
-          </article>
-        );
-      })}
-    </div>
-  ) : (
-    <p>No appointment requests yet.</p>
+        return {
+          id: request.id,
+          cells: {
+            patient: data.patient_name || request.patientName,
+            date: formatDate(data.preferred_date),
+            time: data.preferred_time || 'No preference',
+            reason: data.reason_for_appointment || '',
+          },
+        };
+      }),
+    [requests],
   );
+  if (!requests.length) return <p>No appointment requests yet.</p>;
+  return (
+    <RecordBrowser
+      kind="matrix"
+      hostId="records-appointments"
+      className="appointment-request"
+      records={records}
+      columns={APPOINTMENT_COLUMNS}
+      pageSize={5}
+    />
+  );
+};

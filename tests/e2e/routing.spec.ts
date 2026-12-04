@@ -5,7 +5,7 @@ test.beforeEach(async ({ request }) => {
   await request.post('/api/admin/reset');
 });
 
-const emmaLink = (page: import('@playwright/test').Page) => page.getByRole('link', { name: 'Open Profile: Emma Thompson' });
+const emmaLink = (page: import('@playwright/test').Page) => page.getByRole('button', { name: 'Open Profile: Emma Thompson' });
 
 test.describe('auth guard', () => {
   test('unauthenticated users are redirected to /login from any URL', async ({ page }) => {
@@ -192,7 +192,7 @@ test.describe('patient portal routes', () => {
 
     await expect(page).toHaveURL(/\/portal$/);
     await expect(page.getByRole('status').filter({ hasText: 'Appointment request sent.' })).toBeVisible();
-    await expect(page.locator('.appointment-request')).toContainText('Annual review');
+    await expect(page.getByRole('textbox', { name: /column Reason/ })).toHaveValue('Annual review');
 
     await page.getByRole('button', { name: 'Log Out' }).click();
     await page.getByPlaceholder('e.g. sarah.miller').fill('sarah.miller');
@@ -202,8 +202,8 @@ test.describe('patient portal routes', () => {
     await page.getByRole('link', { name: 'Inpatient Settings' }).click();
     const requests = page.locator('.appointments');
     await expect(requests.getByRole('heading', { name: 'Appointment Requests' })).toBeVisible();
-    await expect(requests.getByRole('heading', { name: 'Emma Thompson' })).toBeVisible();
-    await expect(requests.getByText('Annual review')).toBeVisible();
+    await expect(requests.getByRole('textbox', { name: /column Patient/ })).toHaveValue('Emma Thompson');
+    await expect(requests.getByRole('textbox', { name: /column Reason/ })).toHaveValue('Annual review');
   });
 
   test('cancelling an appointment request returns to the portal', async ({ page }) => {

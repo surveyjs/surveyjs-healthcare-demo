@@ -260,6 +260,20 @@
     pointer-events: none;
   }
 }
+/* The matrix row-title column stays in the table so data cells stay under their headers. */
+.record-matrix .sd-table__cell--row-text,
+.record-matrix .sd-table__cell--header.sd-table__cell--empty:not(.sd-table__cell--action) {
+  width: 0;
+  min-width: 0;
+  max-width: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0;
+  line-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 @keyframes survey-component-glow {
   50% {
     box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-highlight) 5%, transparent), 0 0 30px var(--glow);
