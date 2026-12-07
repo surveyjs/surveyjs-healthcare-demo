@@ -26,9 +26,9 @@
     "react-dom": "^19.0.1",
     "react-router-dom": "^7.18.4",
     "survey-core": "file:../../survey-library/packages/survey-core/build",
-    "survey-creator-core": "^3.0.4",
-    "survey-creator-react": "^3.0.4",
-    "survey-pdf": "^3.1.0",
+    "survey-creator-core": "3.3.0",
+    "survey-creator-react": "3.3.0",
+    "survey-pdf": "3.3.0",
     "survey-react-ui": "file:../../survey-library/packages/survey-react-ui/build",
     "vite": "^6.2.3"
   },
