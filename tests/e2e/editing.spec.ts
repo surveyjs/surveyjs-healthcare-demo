@@ -1,5 +1,6 @@
 import { test, expect, Locator, Page } from '@playwright/test';
 import { bypassLoginAsDoctor } from './auth-helpers';
+import { expandPatient, patientTitle } from './patient-list';
 
 test.beforeEach(async ({ page, request }) => {
   await request.post('/api/admin/reset');
@@ -13,6 +14,7 @@ const todayIso = () => {
 
 async function openEmmaProfile(page: Page) {
   await page.goto('/');
+  await expandPatient(page, 'Emma Thompson');
   await page.getByRole('button', { name: 'Open Profile: Emma Thompson' }).click();
   await expect(page.getByRole('button', { name: 'Edit Patient', exact: true })).toBeVisible();
 }
@@ -43,36 +45,36 @@ const toast = (page: Page, message: string) => page.getByRole('status').filter({
 
 test('search form filters the patient list as you type', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Open Profile: David Miller' })).toBeVisible();
+  await expect(patientTitle(page, 'David Miller')).toBeVisible();
 
   // "Thompson" is shared by several seeded patients
   const name = page.locator('#records-patients').getByRole('textbox', { name: 'Search' });
   await name.fill('Thompson');
 
-  await expect(page.getByRole('button', { name: 'Open Profile: Emma Thompson' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: Oliver Thompson' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: Grace Thompson' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: David Miller' })).toHaveCount(0);
+  await expect(patientTitle(page, 'Emma Thompson')).toBeVisible();
+  await expect(patientTitle(page, 'Oliver Thompson')).toBeVisible();
+  await expect(patientTitle(page, 'Grace Thompson')).toBeVisible();
+  await expect(patientTitle(page, 'David Miller')).toHaveCount(0);
 
   // The full name contains the typed prefix; Enter keeps the entered criteria
   await name.fill('emma thom');
   await name.press('Enter');
   await expect(name).toHaveValue('emma thom');
-  await expect(page.getByRole('button', { name: 'Open Profile: Emma Thompson' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: Oliver Thompson' })).toHaveCount(0);
+  await expect(patientTitle(page, 'Emma Thompson')).toBeVisible();
+  await expect(patientTitle(page, 'Oliver Thompson')).toHaveCount(0);
 
   await page.locator('#records-patients').getByRole('button', { name: 'Clear' }).click();
   await expect(name).toHaveValue('');
-  await expect(page.getByRole('button', { name: 'Open Profile: David Miller' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: Sophie Bennett' })).toBeVisible();
+  await expect(patientTitle(page, 'David Miller')).toBeVisible();
+  await expect(patientTitle(page, 'Sophie Bennett')).toBeVisible();
 });
 
 test('partial NHS numbers match regardless of spacing', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Open Profile: David Miller' })).toBeVisible();
+  await expect(patientTitle(page, 'David Miller')).toBeVisible();
   await page.locator('#records-patients').getByRole('textbox', { name: 'Search' }).fill('8329');
-  await expect(page.getByRole('button', { name: 'Open Profile: David Miller' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: Emma Thompson' })).toHaveCount(0);
+  await expect(patientTitle(page, 'David Miller')).toBeVisible();
+  await expect(patientTitle(page, 'Emma Thompson')).toHaveCount(0);
 });
 
 test('reset filters restores the full patient list after a no-match search', async ({ page }) => {
@@ -84,13 +86,14 @@ test('reset filters restores the full patient list after a no-match search', asy
 
   await page.locator('#records-patients').getByRole('button', { name: 'Clear' }).click();
   await expect(name).toHaveValue('');
-  await expect(page.getByRole('button', { name: 'Open Profile: David Miller' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: Emma Thompson' })).toBeVisible();
+  await expect(patientTitle(page, 'David Miller')).toBeVisible();
+  await expect(patientTitle(page, 'Emma Thompson')).toBeVisible();
 });
 
 test('patient actions in the results list open the SurveyJS dialogs', async ({ page }) => {
   await page.goto('/');
 
+  await expandPatient(page, 'David Miller');
   const menuItem = page.getByRole('button', { name: 'Edit Patient: David Miller' });
   await menuItem.click();
 
@@ -102,6 +105,7 @@ test('patient actions in the results list open the SurveyJS dialogs', async ({ p
 
   await expect(dialog).toBeHidden();
   await expect(toast(page, 'Patient details saved.')).toBeVisible();
+  await expandPatient(page, 'David Miller');
   await expect(page.locator('.sd-panel').filter({ hasText: 'David Miller' }).getByRole('textbox', { name: 'Address' })).toHaveValue(/Bath/);
 
   await page.getByRole('button', { name: 'Record Visit: David Miller' }).click();
@@ -144,6 +148,7 @@ test('registering a patient via the SurveyJS form persists it to SQLite', async 
 
   // Reload from scratch: data must come back from the database
   await page.goto('/');
+  await expandPatient(page, 'Oliver Stone');
   await expect(page.getByRole('button', { name: 'Open Profile: Oliver Stone' })).toBeVisible();
   // SurveyJS stores the unmasked input value (saveMaskedValue is false by default)
   await expect(page.locator('.sd-panel').filter({ hasText: 'Oliver Stone' }).getByRole('textbox', { name: 'NHS number' })).toHaveValue(/999\s?888\s?7777|9998887777/);

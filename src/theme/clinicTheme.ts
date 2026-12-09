@@ -83,6 +83,9 @@ const narrowQuery = matchMedia('(width < 40rem)');
 export function getClinicFormTheme({ host = '', dynamicPanels = false }: ClinicFormOptions = {}): ITheme {
   const inset = compactQuery.matches ? '20px' : '24px';
   const panelInset = narrowQuery.matches ? '16px' : '24px';
+  // The collapsed-panel + is drawn at -24px (--sjs2-spacing-negative-x300). Left padding
+  // equal to that offset puts the icon on the border, so keep 16px in front of it.
+  const panelHeaderLeft = `calc(${panelInset} + 16px)`;
   const filters = host === 'survey-search' || host === 'medication-filters';
   const vars: Record<string, string> = {
     '--clinic-form-inset': inset,
@@ -96,15 +99,15 @@ export function getClinicFormTheme({ host = '', dynamicPanels = false }: ClinicF
     Object.assign(vars, {
       '--sjs2-layout-component-panel-header-padding-top': '16px',
       '--sjs2-layout-component-panel-header-padding-bottom': '16px',
-      '--sjs2-layout-component-panel-header-padding-left': panelInset,
-      '--sjs2-layout-component-panel-header-padding-right': panelInset,
+      '--sjs2-layout-component-panel-header-padding-left': panelHeaderLeft,
+      '--sjs2-layout-component-panel-header-padding-right': panelHeaderLeft,
       '--sjs2-layout-component-panel-content-area-padding-top': '8px',
       '--sjs2-layout-component-panel-content-area-padding-bottom': panelInset,
-      '--sjs2-layout-component-panel-content-area-padding-horizontal': panelInset,
+      '--sjs2-layout-component-panel-content-area-padding-horizontal': panelHeaderLeft,
       '--sjs2-layout-component-panel-footer-padding-top': '0px',
       '--sjs2-layout-component-panel-footer-padding-bottom': panelInset,
-      '--sjs2-layout-component-panel-footer-padding-left': panelInset,
-      '--sjs2-layout-component-panel-footer-padding-right': panelInset,
+      '--sjs2-layout-component-panel-footer-padding-left': panelHeaderLeft,
+      '--sjs2-layout-component-panel-footer-padding-right': panelHeaderLeft,
     });
   }
   const base = getBaseTheme();

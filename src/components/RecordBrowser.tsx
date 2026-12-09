@@ -83,6 +83,7 @@ function buildSchema(props: RecordBrowserProps): object {
           allowAddPanel: false,
           allowRemovePanel: false,
           allowSort: true,
+          panelsState: 'collapsed',
           pageSize: props.pageSize,
           templateTitle: props.templateTitle,
           noEntriesText: props.noEntriesText,

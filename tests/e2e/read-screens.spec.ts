@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { bypassLoginAsDoctor } from './auth-helpers';
+import { expandPatient, patientTitle } from './patient-list';
 
 test.beforeEach(async ({ page, request }) => {
   await request.post('/api/admin/reset');
@@ -9,13 +10,14 @@ test.beforeEach(async ({ page, request }) => {
 test('manage patients screen lists all patients from the SQLite database', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('button', { name: 'Open Profile: Emma Thompson' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: David Miller' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Profile: Sophie Bennett' })).toBeVisible();
+  await expect(patientTitle(page, 'Emma Thompson')).toBeVisible();
+  await expect(patientTitle(page, 'David Miller')).toBeVisible();
+  await expect(patientTitle(page, 'Sophie Bennett')).toBeVisible();
 
   // Status is not shown on list panels
   const emmaCard = page.locator('.sd-panel').filter({ hasText: 'Emma Thompson' });
   await expect(emmaCard.getByText('Active', { exact: true })).toHaveCount(0);
+  await expandPatient(page, 'Emma Thompson');
   await expect(emmaCard.getByRole('textbox', { name: 'NHS number' })).toHaveValue('945 128 4567');
   await expect(emmaCard.getByRole('textbox', { name: 'Address' })).toHaveValue(/12 Oakfield Road/);
 
@@ -62,8 +64,8 @@ test('medications registry iterates prescriptions of all patients from the datab
   await expect(page.getByText('Practice Medication Overview')).toBeVisible();
   await expect(page.getByRole('cell', { name: /Amlodipine 5mg Tablets/ })).toBeVisible();
   await expect(page.getByRole('cell', { name: /Ibuprofen 200mg Tablets/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByRole('cell', { name: /Salbutamol 100mcg Inhaler/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
 });
 
 test('medications registry filters, sorts, clears filters, and exposes row actions', async ({ page }) => {
@@ -97,9 +99,12 @@ test('medications registry filters, sorts, clears filters, and exposes row actio
     await page.getByRole('button', { name: 'Sort by Patient' }).click();
   }
   await expect(patientHeader).toHaveAttribute('aria-sort', 'descending');
-  await expect(table.locator('tbody tr').first().getByRole('textbox', { name: /column Patient/ })).toHaveValue('Sophie Bennett');
+  const sortedNames = table.locator('tbody tr').getByRole('textbox', { name: /column Patient/ });
+  const firstName = await sortedNames.nth(0).inputValue();
+  const secondName = await sortedNames.nth(1).inputValue();
+  expect(firstName.localeCompare(secondName, 'en', { sensitivity: 'base' })).toBeGreaterThanOrEqual(0);
 
-  await page.getByRole('button', { name: 'Next' }).click();
+  await search.fill('Amlodipine');
   const emmaRow = table.getByRole('row', { name: /Amlodipine 5mg Tablets/ });
   await emmaRow.getByRole('button', { name: 'Open Profile: Emma Thompson' }).click();
   await expect(page).toHaveURL(/\/patients\/p-emma-thompson$/);

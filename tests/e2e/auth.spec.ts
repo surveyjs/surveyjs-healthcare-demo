@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { patientTitle } from './patient-list';
 
 test.beforeEach(async ({ request }) => {
   await request.post('/api/admin/reset');
@@ -28,7 +29,7 @@ test('roster quick sign-in fills credentials and logs in a doctor', async ({ pag
   await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page.locator('.account')).toContainText('Dr. Sarah Miller');
-  await expect(page.getByRole('button', { name: 'Open Profile: Emma Thompson' })).toBeVisible();
+  await expect(patientTitle(page, 'Emma Thompson')).toBeVisible();
 });
 
 test('a patient from the roster can sign in with manual credentials', async ({ page }) => {

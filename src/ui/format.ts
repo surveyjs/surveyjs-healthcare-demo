@@ -43,7 +43,17 @@ export const patientAddress = (patient: Patient) =>
 
 const compact = (value?: string) => String(value || '').replace(/\s/g, '');
 
-export const formatPhone = (value?: string) => compact(value).replace(/^(\d{5})(\d{6})$/, '$1 $2');
+/** UK grouping: 020 is 3-4-4, 011x is 4-3-4, 07 and 01632 stay 5-6. */
+export function formatPhone(value?: string): string {
+  const digits = compact(value);
+  if (digits.length === 11 && digits.startsWith('020')) {
+    return `${digits.slice(0, 3)} ${digits.slice(3, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 11 && digits.startsWith('011')) {
+    return `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`;
+  }
+  return digits.replace(/^(\d{5})(\d{6})$/, '$1 $2');
+}
 
 export const patientContext = (patient: Patient) =>
   `Date of birth: ${formatDate(patient.dateOfBirth)} · NHS: ${patient.nhsNumber}`;

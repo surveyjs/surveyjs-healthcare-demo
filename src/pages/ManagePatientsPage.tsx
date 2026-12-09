@@ -5,14 +5,16 @@ import { OpenFormBuilder, PatientDialog, PatientDialogs } from '../components/mo
 import { patientRepository } from '../repositories/patientRepository';
 import { Patient } from '../types/patient';
 import { Button, cx, PageHeading, panelClass, useDocumentTitle } from '../ui/components';
-import { dateOfBirthWithAge, formatDate, fullName, patientAddress, toIsoDate } from '../ui/format';
+import { dateOfBirthWithAge, formatDate, formatPhone, fullName, patientAddress, toIsoDate } from '../ui/format';
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 10;
 
 const PANEL_ELEMENTS = [
   { type: 'text', name: 'name', title: 'Patient name', visible: false },
   { type: 'text', name: 'nhsDigits', title: 'NHS number', visible: false },
   { type: 'text', name: 'dateOfBirth', title: 'Date of birth', inputType: 'date', visible: false },
+  { type: 'text', name: 'firstName', title: 'First name', readOnly: true },
+  { type: 'text', name: 'lastName', title: 'Last name', readOnly: true, startWithNewLine: false },
   { type: 'text', name: 'dobDisplay', title: 'Date of birth', readOnly: true },
   { type: 'text', name: 'nhs', title: 'NHS number', readOnly: true, startWithNewLine: false },
   { type: 'text', name: 'phone', title: 'Phone', readOnly: true },
@@ -21,7 +23,7 @@ const PANEL_ELEMENTS = [
 ];
 
 const FILTER_FIELDS = [
-  { name: 'name', showInQuickFilters: false },
+  { name: 'name' },
   { name: 'nhsDigits', showInQuickFilters: false },
   { name: 'nhs', showInQuickFilters: false },
   { name: 'dateOfBirth' },
@@ -55,11 +57,13 @@ export const ManagePatientsPage: React.FC<ManagePatientsPageProps> = ({ onOpenFo
         panel: {
           id: patient.id,
           name: fullName(patient),
+          firstName: patient.firstName,
+          lastName: patient.lastName,
           nhsDigits: patient.nhsNumber.replace(/\s/g, ''),
           dateOfBirth: toIsoDate(patient.dateOfBirth),
           dobDisplay: dateOfBirthWithAge(patient),
           nhs: patient.nhsNumber,
-          phone: patient.phoneNumber,
+          phone: formatPhone(patient.phoneNumber),
           registered: formatDate(patient.registeredDate),
           address: patientAddress(patient),
         },

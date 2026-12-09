@@ -7,7 +7,7 @@ import { Button, PageHeading, panelClass, useDocumentTitle } from '../ui/compone
 import { formatDate, toIsoDate } from '../ui/format';
 import { flattenMedicationRows } from '../utils/medicationTable';
 
-const PAGE_SIZE = 2;
+const PAGE_SIZE = 10;
 
 const COLUMNS = [
   { name: 'patientName', title: 'Patient', cellType: 'text', readOnly: true },
@@ -20,7 +20,7 @@ const COLUMNS = [
 ];
 
 const FILTER_FIELDS = [
-  { name: 'patientName', showInQuickFilters: false },
+  { name: 'patientName' },
   { name: 'nhsNumber', showInQuickFilters: false },
   { name: 'nhsDigits', showInQuickFilters: false },
   { name: 'medication', showInQuickFilters: false },

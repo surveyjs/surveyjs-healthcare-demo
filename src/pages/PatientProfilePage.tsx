@@ -178,7 +178,7 @@ export const PatientProfilePage: React.FC<PatientProfilePageProps> = ({ patientI
                 <div className={detailBodyClass} id="contact-details-content" hidden={!detailsExpanded}>
                   <DetailsList
                     items={[
-                      ['Phone', patient.phoneNumber],
+                      ['Phone', formatPhone(patient.phoneNumber)],
                       ['Email', patient.email],
                       ['Address', patientAddress(patient)],
                       [

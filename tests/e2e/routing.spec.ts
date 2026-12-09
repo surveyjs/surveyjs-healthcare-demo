@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { bypassLoginAsDoctor, bypassLoginAsPatient } from './auth-helpers';
+import { expandPatient, patientTitle } from './patient-list';
 
 test.beforeEach(async ({ request }) => {
   await request.post('/api/admin/reset');
 });
 
-const emmaLink = (page: import('@playwright/test').Page) => page.getByRole('button', { name: 'Open Profile: Emma Thompson' });
+const emmaLink = (page: import('@playwright/test').Page) => patientTitle(page, 'Emma Thompson');
 
 test.describe('auth guard', () => {
   test('unauthenticated users are redirected to /login from any URL', async ({ page }) => {
@@ -95,7 +96,8 @@ test.describe('staff routes', () => {
 
   test('the patient name opens /patients/:id and the breadcrumb returns to /manage', async ({ page }) => {
     await page.goto('/manage');
-    await emmaLink(page).click();
+    await expandPatient(page, 'Emma Thompson');
+    await page.getByRole('button', { name: 'Open Profile: Emma Thompson' }).click();
 
     await expect(page).toHaveURL(/\/patients\/p-emma-thompson$/);
     const primaryNav = page.getByRole('navigation', { name: 'Primary navigation' });
