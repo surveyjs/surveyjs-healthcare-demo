@@ -97,8 +97,8 @@ export function getClinicFormTheme({ host = '', dynamicPanels = false }: ClinicF
   };
   if (dynamicPanels) {
     Object.assign(vars, {
-      '--sjs2-layout-component-panel-header-padding-top': '16px',
-      '--sjs2-layout-component-panel-header-padding-bottom': '16px',
+      '--sjs2-layout-component-panel-header-padding-top': '17px',
+      '--sjs2-layout-component-panel-header-padding-bottom': '17px',
       '--sjs2-layout-component-panel-header-padding-left': panelHeaderLeft,
       '--sjs2-layout-component-panel-header-padding-right': panelHeaderLeft,
       '--sjs2-layout-component-panel-content-area-padding-top': '8px',
