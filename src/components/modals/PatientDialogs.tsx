@@ -5,11 +5,17 @@ import { Modal } from '../common/Dialog';
 import { SurveyNavigationAction, SurveyRenderer } from '../../survey/SurveyRenderer';
 import { patientRepository } from '../../repositories/patientRepository';
 import { authRepository } from '../../repositories/authRepository';
-import { mapPrescriptionsToSurveyData, mapVisitsToSurveyData } from '../../repositories/surveyMapping';
+import {
+  findPractitionerChoice,
+  mapPrescriptionsToSurveyData,
+  mapVisitsToSurveyData,
+  SchemaChoice,
+} from '../../repositories/surveyMapping';
 import { FormId } from '../../types/forms';
 import { Patient, Prescription, Visit } from '../../types/patient';
 import { editFormAction, useFormSchema } from '../../ui/components';
 import { fullName, patientContext, todayIso } from '../../ui/format';
+import { openPdfPreview } from '../../utils/prescriptionPdf';
 
 export type PatientDialog =
   | { kind: 'edit-patient'; patient: Patient }
@@ -62,12 +68,11 @@ const FormDialog: React.FC<FormDialogProps> = ({
   );
 };
 
-type SchemaChoice = string | { value?: string; text?: string };
 const choiceValue = (c: SchemaChoice) => (typeof c === 'string' ? c : (c.value ?? ''));
-const choiceText = (c: SchemaChoice) => (typeof c === 'string' ? c : (c.text ?? c.value ?? ''));
 
 /**
- * The logged-in doctor is the default practitioner. If they are not among the
+ * The logged-in doctor is the default practitioner, matched by full name or by
+ * title + surname ("Dr. Mark Jones" → "Dr. Jones"). If they are not among the
  * schema's choices, their full name selects the dropdown's "Other" item
  * (SurveyJS moves unlisted values into the comment). Non-doctor contexts fall
  * back to the first choice.
@@ -78,8 +83,7 @@ function getPractitionerDefault(schema: object): string | undefined {
   const choices = question?.choices ?? [];
   const user = authRepository.getStoredUser();
   if (user?.role === 'doctor') {
-    const match = choices.find((c) => choiceText(c) === user.fullName);
-    return match ? choiceValue(match) : user.fullName;
+    return findPractitionerChoice(choices, user.fullName) ?? user.fullName;
   }
   return choices.length > 0 ? choiceValue(choices[0]) : undefined;
 }
@@ -158,22 +162,20 @@ export const PatientDialogs: React.FC<PatientDialogsProps> = ({ dialog, onClose,
       const data = prescription
         ? patientRepository.mapPrescriptionToSurveyData(prescription)
         : { start_date: todayIso(), frequency: 'once_daily', unit: 'tablets', question1: '1' };
-      const previewAndPrint = async () => {
+      const previewAndPrint = () => {
         const model = prescriptionModel.current;
         if (!model) return;
-        try {
-          const pdf = new SurveyPDF(prescriptionSchema);
-          pdf.data = model.data;
-          const recordName = prescription?.medication || model.data.medication || 'prescription';
-          const fileName =
-            `${patient.lastName}-${recordName}`
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/^-|-$/g, '') + '.pdf';
-          await pdf.save(fileName);
-        } catch (error) {
-          console.error('Failed to export prescription PDF:', error);
-        }
+        // Opened before any await so the browser treats it as part of the click
+        const tab = window.open('', '_blank');
+        const pdf = new SurveyPDF(prescriptionSchema);
+        pdf.data = model.data;
+        const recordName = prescription?.medication || model.data.medication || 'prescription';
+        const fileName =
+          `${patient.lastName}-${recordName}`
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') + '.pdf';
+        openPdfPreview(pdf, tab, fileName).catch((error) => console.error('Failed to export prescription PDF:', error));
       };
       return (
         <FormDialog
@@ -183,7 +185,7 @@ export const PatientDialogs: React.FC<PatientDialogsProps> = ({ dialog, onClose,
           description={patientContext(patient)}
           data={data}
           actions={[
-            { id: 'preview-print', title: 'Preview and Print', css: 'clinic-clear', action: () => void previewAndPrint() },
+            { id: 'preview-print', title: 'Preview and Print', css: 'clinic-clear', action: previewAndPrint },
             ...builderAction('add-new-prescription', 'Edit Prescription Form'),
           ]}
           onModelReady={(model) => (prescriptionModel.current = model)}

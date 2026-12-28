@@ -9,6 +9,7 @@ import {
   mapSurveyToPrescription,
   mapPrescriptionToSurveyData,
   mapPrescriptionsToSurveyData,
+  findPractitionerChoice,
 } from '../../src/repositories/surveyMapping';
 import { Patient } from '../../src/types/patient';
 
@@ -204,6 +205,35 @@ describe('mapSurveyToVisit', () => {
   });
 });
 
+describe('findPractitionerChoice', () => {
+  const choices = [
+    { value: 'dr_smith', text: 'Dr. Smith' },
+    { value: 'dr_jones', text: 'Dr. Jones' },
+    'Dr. Williams',
+  ];
+
+  it('matches a doctor listed by title and surname only', () => {
+    expect(findPractitionerChoice(choices, 'Dr. Mark Jones')).toBe('dr_jones');
+  });
+
+  it('matches plain string choices and ignores case and extra spaces', () => {
+    expect(findPractitionerChoice(choices, '  dr.   ann   WILLIAMS ')).toBe('Dr. Williams');
+  });
+
+  it('prefers an exact full-name choice over a surname match', () => {
+    const withFullName = [...choices, { value: 'mark', text: 'Dr. Mark Jones' }];
+    expect(findPractitionerChoice(withFullName, 'Dr. Mark Jones')).toBe('mark');
+  });
+
+  it('returns undefined when the doctor is not listed', () => {
+    expect(findPractitionerChoice(choices, 'Dr. Sarah Miller')).toBeUndefined();
+  });
+
+  it('does not match a different title with the same surname', () => {
+    expect(findPractitionerChoice(choices, 'Nurse Kate Jones')).toBeUndefined();
+  });
+});
+
 describe('mapSurveyToPrescription', () => {
   it('maps frequency, composes dosage from amount + unit', () => {
     const rx = mapSurveyToPrescription({
@@ -228,6 +258,7 @@ describe('mapSurveyToPrescription', () => {
     expect(rx.status).toBe('Completed');
   });
 
+  // Display mode does not run the schema's status expression, so the record carries the domain status
   it('maps a prescription collection to the dynamic panel schema shape', () => {
     expect(mapPrescriptionsToSurveyData([{
       id: 'rx-1',
@@ -248,6 +279,7 @@ describe('mapSurveyToPrescription', () => {
         start_date: '2024-01-15',
         end_date: '',
         instructions: 'Take each morning.',
+        status: 'Active',
       }],
     });
   });

@@ -53,6 +53,8 @@ test('patient profile shows visits and prescriptions loaded from the database', 
   const dialog = page.getByRole('dialog', { name: 'Visit Details' });
   await expect(dialog.getByLabel('Visit Date')).toBeVisible();
   await expect(dialog.getByRole('textbox', { name: 'Diagnosis' })).toHaveValue('Tension headache');
+  // Read-only records are always expanded: no collapse toggle on the panel
+  await expect(dialog.locator('.sd-element__title--expandable')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close dialog' }).click();
   await expect(dialog).toBeHidden();
 });
@@ -114,23 +116,25 @@ test('medications registry filters, sorts, clears filters, and exposes row actio
   await expect(recordDialog).toBeVisible();
   await expect(recordDialog.getByRole('textbox', { name: 'Medication', exact: true })).toHaveValue('Amlodipine 5mg Tablets');
   await expect(recordDialog.getByText('Once daily', { exact: true })).toBeVisible();
+  await expect(recordDialog.locator('.sd-element__title--expandable')).toHaveCount(0);
+  await expect(recordDialog.getByText('Amlodipine 5mg Tablets — Active')).toBeVisible();
   await recordDialog.getByRole('button', { name: 'Close dialog' }).click();
   await expect(recordDialog).toBeHidden();
 });
 
 test('the demo dock switches to the dark theme and toggles SurveyJS outlines', async ({ page }) => {
   await page.goto('/manage');
-  const dock = page.getByRole('toolbar', { name: 'Demo display options' });
+  const dock = page.getByRole('toolbar', { name: 'Demo Tools' });
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('.search-panel')).toHaveAttribute('data-survey-component', 'SurveyJS renders this');
 
-  await dock.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await dock.getByRole('button', { name: 'Switch Theme' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'dark');
 
-  const outlines = dock.getByRole('button', { name: 'Highlight SurveyJS components' });
+  const outlines = dock.getByRole('button', { name: 'Highlight SurveyJS' });
   await expect(outlines).toHaveAttribute('aria-pressed', 'true');
   await outlines.click();
   await expect(outlines).toHaveAttribute('aria-pressed', 'false');
