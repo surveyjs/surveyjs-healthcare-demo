@@ -386,6 +386,58 @@
     pointer-events: none;
   }
 }
+/* Transposed read-only matrix laid out as a label and value list. */
+.details-matrix {
+  /* Keeps the SurveyJS outline clear of the text without moving it. */
+  margin: -8px;
+  padding: 8px;
+}
+.details-matrix .sd-root-modern {
+  background: transparent;
+}
+.details-matrix .sd-question--table {
+  --sd-question-container-box-shadow: none;
+  --sd-question-container-border-radius: 0;
+  --sjs2-layout-component-matrix-box-padding-top: 0px;
+  --sjs2-layout-component-matrix-box-padding-bottom: 0px;
+  --sjs2-layout-component-matrix-cell-padding-top: 0px;
+  --sjs2-layout-component-matrix-cell-padding-bottom: 14px;
+  --sjs2-layout-component-matrix-cell-padding-left: 12px;
+  --sjs2-layout-component-matrix-cell-padding-right: 0px;
+  --sjs2-layout-component-matrix-cell-left-padding-left: 0px;
+  --sjs2-layout-component-matrix-cell-right-padding-right: 0px;
+  --sjs2-border-width-component-matrix-default-separator: 0px;
+  & .sd-table {
+    --sd-table-cell-width: auto;
+    --sd-table-cell-min-width: 0px;
+    width: 100%;
+    table-layout: fixed;
+  }
+  & .sd-table__row--data:last-child {
+    --sjs2-layout-component-matrix-cell-padding-bottom: 0px;
+  }
+  & .sd-table__cell,
+  & .sd-view {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  & .sd-table__cell {
+    vertical-align: top;
+  }
+  & .sd-table .sd-table__cell.sd-table__cell--row-text {
+    width: 98px;
+    font-weight: 400;
+    color: var(--color-muted-foreground);
+    background: transparent;
+    @variant md {
+      width: 104px;
+    }
+  }
+  & .sd-view {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* The matrix row-title column stays in the table so data cells stay under their headers. */
 .record-matrix .sd-table__cell--row-text,
 .record-matrix .sd-table__cell--header.sd-table__cell--empty:not(.sd-table__cell--action) {
@@ -398,6 +450,25 @@
   line-height: 0;
   overflow: hidden;
   white-space: nowrap;
+}
+/* Desktop only: column widths would otherwise narrow the stacked mobile cells. */
+#records-medications .sd-question--table:not(.sd-question--mobile) {
+  & .sd-table {
+    --sd-table-cell-width: auto;
+  }
+  /* 4th cell: the hidden row-title column comes first. */
+  & thead .sd-table__cell:nth-child(4),
+  & td[title="Medication"] {
+    box-sizing: border-box;
+    width: 236px;
+    min-width: 196px;
+  }
+  & thead .sd-table__cell--dropdown,
+  & td[title="Status"] {
+    box-sizing: border-box;
+    width: 104px;
+    min-width: 104px;
+  }
 }
 
 /* Keep Creator panes below the frame without changing their internal stacking. */

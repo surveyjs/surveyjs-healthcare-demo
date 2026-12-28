@@ -14,7 +14,7 @@ The application implements a realistic clinical workflow, split by user role:
 
 ### Doctor / staff use cases
 
-- **Patient registration** — multi-section SurveyJS form capturing demographics, address, and emergency contact
+- **Patient registration** — multi-section SurveyJS form capturing demographics, address, and emergency contact. **Prefill Demo Data** fills the form with sample answers
 - **Patient search & management** — results update as you type in the SurveyJS search form: patient name (first name, last name, or both), date of birth, or a full or partial NHS number. All filters are optional; an empty search lists every patient. The patient name links to the profile, and each result offers **Record Visit** plus a menu with **Add Prescription** and **Edit Patient**, which open the SurveyJS dialogs in place. Several seeded patients share the surname "Thompson", so searching for it demonstrates multi-result matching
 - **Patient profile** — breadcrumb, identity summary, collapsible basic and contact details, visit history, and prescribed medications. Visit cards open a read-only SurveyJS dynamic-panel record; visits recorded today and active prescriptions show edit actions.
 - **Practice medication overview** — browse all active and past prescriptions, filter by patient name, NHS number, medication, or status (a SurveyJS filter form), sort the table columns, navigate to the patient's profile, and open an individual read-only SurveyJS medication record

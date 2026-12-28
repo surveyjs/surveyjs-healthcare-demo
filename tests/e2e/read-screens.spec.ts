@@ -39,6 +39,12 @@ test('patient profile shows visits and prescriptions loaded from the database', 
   await expect(page.getByRole('cell', { name: 'Medication Amlodipine 5mg Tablets' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Medication Ibuprofen 200mg Tablets' })).toBeVisible();
 
+  // Basic and contact details are transposed read-only matrices in view mode
+  const basicDetails = page.locator('#basic-details-content');
+  await expect(basicDetails.getByRole('row', { name: 'Sex Female' })).toBeVisible();
+  await expect(page.locator('#contact-details-content').getByRole('row', { name: /^Phone / })).toBeVisible();
+  await expect(page.locator('.details-matrix').getByRole('textbox')).toHaveCount(0);
+
   // Basic and contact details collapse together
   const toggle = page.getByRole('button', { name: 'Contact Details' });
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');

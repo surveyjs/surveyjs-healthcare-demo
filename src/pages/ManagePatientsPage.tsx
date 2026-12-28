@@ -13,6 +13,8 @@ const PANEL_ELEMENTS = [
   { type: 'text', name: 'name', title: 'Patient name', visible: false },
   { type: 'text', name: 'nhsDigits', title: 'NHS number', visible: false },
   { type: 'text', name: 'dateOfBirth', title: 'Date of birth', inputType: 'date', visible: false },
+  { type: 'text', name: 'phoneDigits', title: 'Phone', visible: false },
+  { type: 'text', name: 'registeredDate', title: 'Registered', inputType: 'date', visible: false },
   { type: 'text', name: 'firstName', title: 'First name', readOnly: true },
   { type: 'text', name: 'lastName', title: 'Last name', readOnly: true, startWithNewLine: false },
   { type: 'text', name: 'dobDisplay', title: 'Date of birth', readOnly: true },
@@ -22,7 +24,7 @@ const PANEL_ELEMENTS = [
   { type: 'text', name: 'address', title: 'Address', readOnly: true },
 ];
 
-const FILTER_FIELDS = [{ name: 'dateOfBirth' }];
+const FILTER_FIELDS = [{ name: 'dateOfBirth' }, { name: 'registeredDate', showInQuickFilters: false }];
 
 interface ManagePatientsPageProps {
   onOpenFormBuilder: OpenFormBuilder;
@@ -59,7 +61,9 @@ export const ManagePatientsPage: React.FC<ManagePatientsPageProps> = ({ onOpenFo
           dobDisplay: dateOfBirthWithAge(patient),
           nhs: patient.nhsNumber,
           phone: formatPhone(patient.phoneNumber),
+          phoneDigits: String(patient.phoneNumber || '').replace(/\D/g, ''),
           registered: formatDate(patient.registeredDate),
+          registeredDate: toIsoDate(patient.registeredDate),
           address: patientAddress(patient),
         },
       })),
@@ -70,7 +74,7 @@ export const ManagePatientsPage: React.FC<ManagePatientsPageProps> = ({ onOpenFo
     <>
       <PageHeading
         title="Manage Patients"
-        description="Search by name or NHS number. Open a profile, record a visit, or update the patient."
+        description="Search by name, NHS number, phone, or address. Open a profile, record a visit, or update the patient."
         icon="users"
         action={
           <Button icon="settings" size="sm" onClick={() => onOpenFormBuilder('patient-search')}>
@@ -85,8 +89,8 @@ export const ManagePatientsPage: React.FC<ManagePatientsPageProps> = ({ onOpenFo
           records={records}
           panelElements={PANEL_ELEMENTS}
           filterFields={FILTER_FIELDS}
-          searchFields={['name', 'nhsDigits', 'nhs']}
-          searchPlaceholder="Name or NHS number"
+          searchFields={['name', 'nhsDigits', 'nhs', 'phoneDigits', 'phone', 'address']}
+          searchPlaceholder="Name, NHS number, phone, or address"
           templateTitle="{panel.name}"
           pageSize={PAGE_SIZE}
           noEntriesText="No patients matched your search"

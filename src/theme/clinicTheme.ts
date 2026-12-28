@@ -96,6 +96,15 @@ export function getClinicFormTheme({ host = '', dynamicPanels = false }: ClinicF
     '--sjs2-layout-component-survey-box-gap-vertical': filters ? inset : '24px',
     '--sjs2-layout-component-survey-box-padding-bottom': filters ? inset : '24px',
   };
+  if (host.startsWith('details-')) {
+    // The surrounding card body already provides the inset.
+    Object.assign(vars, {
+      '--sjs2-layout-component-page-content-area-padding-horizontal': '0px',
+      '--sjs2-layout-component-survey-footer-padding-horizontal': '0px',
+      '--sjs2-layout-component-survey-box-gap-vertical': '0px',
+      '--sjs2-layout-component-survey-box-padding-bottom': '0px',
+    });
+  }
   if (dynamicPanels) {
     Object.assign(vars, {
       '--sjs2-layout-component-panel-header-padding-top': '17px',

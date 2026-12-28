@@ -189,7 +189,7 @@ export function RecordBrowser({
       widthMode: 'responsive',
     });
     model.elementIdPrefix = hostId + '-';
-    model.focusFirstQuestionAutomatic = false;
+    model.autoFocusFirstQuestion = false;
     model.showCompleteButton = false;
     applyClinicFormTheme(model, themeOptions);
     const pushActions = (target: IAction[], planned: RecordAction[], invoke: (id: string) => void) => {

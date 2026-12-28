@@ -59,7 +59,7 @@ export const SurveyRenderer: React.FC<SurveyRendererProps> = ({
       widthMode: 'responsive',
       showTitle: !hideTitle,
       showNavigationButtons: showNavigation,
-      mode: readOnly ? 'display' : 'edit',
+      readOnly,
     });
     m.elementIdPrefix = id + '-';
     applyClinicFormTheme(m, themeOptions);

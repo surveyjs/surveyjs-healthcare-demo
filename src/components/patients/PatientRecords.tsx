@@ -27,19 +27,7 @@ const VisitField: React.FC<{ label: string; value?: string }> = ({ label, value 
   </span>
 );
 
-export const DetailsList: React.FC<{ items: [string, string | undefined][] }> = ({ items }) => (
-  <dl className="text-[13px]">
-    {items.map(([label, value]) => (
-      <div
-        key={label}
-        className="mb-3.5 grid grid-cols-[98px_minmax(0,1fr)] gap-3 leading-[1.7] last:mb-0 md:grid-cols-[104px_minmax(0,1fr)]"
-      >
-        <dt className="text-muted-foreground">{label}</dt>
-        <dd className="wrap-anywhere">{value || 'Not recorded'}</dd>
-      </div>
-    ))}
-  </dl>
-);
+export { DetailsList } from './DetailsList';
 
 interface VisitListProps {
   visits: Visit[];

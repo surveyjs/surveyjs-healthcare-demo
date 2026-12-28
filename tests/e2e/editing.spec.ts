@@ -162,6 +162,22 @@ test('the registration form resets its answers', async ({ page }) => {
   await expect(firstName).toHaveValue('');
 });
 
+test('Prefill Demo Data fills the registration form with valid answers', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByRole('button', { name: 'Save Patient' }).click();
+  await expect(page.locator('#registration-form .sd-error').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Prefill Demo Data' }).click();
+  await expect(page.getByRole('textbox', { name: 'First Name' })).toHaveValue('Charlotte');
+  await expect(page.getByRole('textbox', { name: 'NHS Number' })).toHaveValue('999 123 4567');
+  await expect(page.getByRole('textbox', { name: 'Postcode' })).toHaveValue('LS61 1AB');
+  await expect(page.locator('#registration-form .sd-error')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Save Patient' }).click();
+  await expect(page.getByRole('heading', { name: 'Charlotte Whitfield' })).toBeVisible();
+  await expect(toast(page, 'Patient saved.')).toBeVisible();
+});
+
 test('editing a patient via the SurveyJS dialog saves changes to SQLite', async ({ page }) => {
   await openEmmaProfile(page);
 
@@ -172,6 +188,7 @@ test('editing a patient via the SurveyJS dialog saves changes to SQLite', async 
   await page.getByRole('button', { name: 'Save Changes' }).click();
 
   await expect(toast(page, 'Patient details saved.')).toBeVisible();
+  await expect(page.locator('#contact-details-content')).toContainText('Manchester');
 
   // Reload and verify persistence via the prefilled edit form
   await openEmmaProfile(page);
