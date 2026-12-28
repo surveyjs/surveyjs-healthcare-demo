@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { IAction, Model, PanelModel, Question } from 'survey-core';
+import { IAction, Model, PanelModel, Question, QuestionFilterModel } from 'survey-core';
 import { Survey } from 'survey-react-ui';
 import 'survey-core/survey-core.min.css';
 import '../survey/tailwind-adapter.css';
@@ -36,6 +36,8 @@ interface RecordBrowserProps {
   kind: 'matrix' | 'panel';
   records: MatrixRecord[] | PanelRecord[];
   columns?: Array<Record<string, unknown>>;
+  /** How read-only matrix cells are displayed. */
+  readOnlyMode?: 'readonly' | 'view';
   panelElements?: Array<Record<string, unknown>>;
   templateTitle?: string;
   searchFields?: string[];
@@ -97,6 +99,7 @@ function buildSchema(props: RecordBrowserProps): object {
           cellType: 'text',
           allowSort: true,
           pageSize: props.pageSize,
+          ...(props.readOnlyMode ? { readOnlyMode: props.readOnlyMode } : {}),
           columns: props.columns,
         };
   const filter = props.searchFields?.length
@@ -128,6 +131,7 @@ export function RecordBrowser({
   kind,
   records,
   columns,
+  readOnlyMode,
   panelElements,
   templateTitle,
   searchFields,
@@ -149,6 +153,7 @@ export function RecordBrowser({
   const schemaKey = JSON.stringify({
     kind,
     columns,
+    readOnlyMode,
     panelElements,
     templateTitle,
     searchFields,
@@ -168,6 +173,7 @@ export function RecordBrowser({
         kind,
         records,
         columns,
+        readOnlyMode,
         panelElements,
         templateTitle,
         searchFields,
@@ -218,6 +224,19 @@ export function RecordBrowser({
         panelActionsRef.current?.(recordId)?.find((item) => item.id === id)?.run();
       });
     });
+    const filter = model.getQuestionByName('recordFilter') as QuestionFilterModel | null;
+    if (filter && filterFields) {
+      // The Filter control only searches its own fields. Let searchFields also name target fields
+      // left out of filterFields, so a search-only field stays out of the All Filters dialog.
+      const searchOnly = (searchFields ?? []).filter((name) => !filterFields.some((field) => field.name === name));
+      if (searchOnly.length) {
+        const getSearchFields = filter.getSearchFields.bind(filter);
+        filter.getSearchFields = () => [
+          ...getSearchFields(),
+          ...searchOnly.map((name) => filter.findTargetFilterField(name)).filter(Boolean),
+        ];
+      }
+    }
     const question = model.getQuestionByName('records');
     if (question) {
       // Leaving panels stay in the DOM until a height animation ends. Headless runs never finish it,

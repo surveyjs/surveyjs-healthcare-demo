@@ -20,10 +20,6 @@ const COLUMNS = [
 ];
 
 const FILTER_FIELDS = [
-  { name: 'patientName' },
-  { name: 'nhsNumber', showInQuickFilters: false },
-  { name: 'nhsDigits', showInQuickFilters: false },
-  { name: 'medication', showInQuickFilters: false },
   { name: 'startDate', showInQuickFilters: false },
   { name: 'endDate', showInQuickFilters: false },
   { name: 'status' },
@@ -80,6 +76,7 @@ export function MedicationsPage({
           hostId="records-medications"
           records={records}
           columns={COLUMNS}
+          readOnlyMode="view"
           filterFields={FILTER_FIELDS}
           searchFields={['patientName', 'nhsNumber', 'nhsDigits', 'medication']}
           searchPlaceholder="Patient, NHS number, or medication"

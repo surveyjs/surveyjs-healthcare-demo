@@ -291,13 +291,13 @@ test('doctors can edit active prescriptions and completed prescriptions stay rea
   await expect(page.getByRole('textbox', { name: 'Instructions' })).toHaveValue('Take with breakfast.');
 });
 
-test('Preview and Print opens the prescription PDF in a new tab', async ({ page }) => {
+test('Download PDF opens the prescription PDF in a new tab', async ({ page }) => {
   await openEmmaProfile(page);
   await page.getByRole('button', { name: 'Add Prescription' }).first().click();
   await page.getByRole('textbox', { name: 'Medication', exact: true }).fill('Paracetamol 500mg Tablets');
 
   const popupPromise = page.context().waitForEvent('page');
-  await page.getByRole('button', { name: 'Preview and Print' }).click();
+  await page.getByRole('button', { name: 'Download PDF' }).click();
   const popup = await popupPromise;
   await expect.poll(() => popup.url()).toMatch(/^blob:/);
 });

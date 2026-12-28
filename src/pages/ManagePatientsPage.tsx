@@ -22,12 +22,7 @@ const PANEL_ELEMENTS = [
   { type: 'text', name: 'address', title: 'Address', readOnly: true },
 ];
 
-const FILTER_FIELDS = [
-  { name: 'name' },
-  { name: 'nhsDigits', showInQuickFilters: false },
-  { name: 'nhs', showInQuickFilters: false },
-  { name: 'dateOfBirth' },
-];
+const FILTER_FIELDS = [{ name: 'dateOfBirth' }];
 
 interface ManagePatientsPageProps {
   onOpenFormBuilder: OpenFormBuilder;

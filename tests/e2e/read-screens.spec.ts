@@ -67,6 +67,8 @@ test('medications registry iterates prescriptions of all patients from the datab
   await expect(page.getByRole('cell', { name: /Amlodipine 5mg Tablets/ })).toBeVisible();
   await expect(page.getByRole('cell', { name: /Ibuprofen 200mg Tablets/ })).toBeVisible();
   await expect(page.getByRole('cell', { name: /Salbutamol 100mcg Inhaler/ })).toBeVisible();
+  // Read-only cells render in view mode as plain text
+  await expect(page.locator('#records-medications tbody').getByRole('textbox')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
 });
 
@@ -101,9 +103,9 @@ test('medications registry filters, sorts, clears filters, and exposes row actio
     await page.getByRole('button', { name: 'Sort by Patient' }).click();
   }
   await expect(patientHeader).toHaveAttribute('aria-sort', 'descending');
-  const sortedNames = table.locator('tbody tr').getByRole('textbox', { name: /column Patient/ });
-  const firstName = await sortedNames.nth(0).inputValue();
-  const secondName = await sortedNames.nth(1).inputValue();
+  const sortedNames = table.locator('tbody td[title="Patient"]');
+  const firstName = (await sortedNames.nth(0).innerText()).trim();
+  const secondName = (await sortedNames.nth(1).innerText()).trim();
   expect(firstName.localeCompare(secondName, 'en', { sensitivity: 'base' })).toBeGreaterThanOrEqual(0);
 
   await search.fill('Amlodipine');
