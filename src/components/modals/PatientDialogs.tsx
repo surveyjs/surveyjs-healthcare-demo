@@ -185,7 +185,7 @@ export const PatientDialogs: React.FC<PatientDialogsProps> = ({ dialog, onClose,
           description={patientContext(patient)}
           data={data}
           actions={[
-            { id: 'preview-print', title: 'Preview and Print', css: 'clinic-clear', action: previewAndPrint },
+            { id: 'preview-print', title: 'Download PDF', css: 'clinic-clear', action: previewAndPrint },
             ...builderAction('add-new-prescription', 'Edit Prescription Form'),
           ]}
           onModelReady={(model) => (prescriptionModel.current = model)}

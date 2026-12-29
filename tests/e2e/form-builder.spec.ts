@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { bypassLoginAsDoctor } from './auth-helpers';
 
-const patientSearchSchema = JSON.parse(
-  fs.readFileSync(path.resolve('src/survey/schemas/patient-search.json'), 'utf8'),
+const patientRegistrationSchema = JSON.parse(
+  fs.readFileSync(path.resolve('src/survey/schemas/patient-registration.json'), 'utf8'),
 );
 
 test.beforeEach(async ({ page, request }) => {
@@ -13,19 +13,18 @@ test.beforeEach(async ({ page, request }) => {
 });
 
 test('a customized schema stored in SQLite is rendered instead of the default', async ({ page, request }) => {
-  // Simulate a Survey Creator save: customize the search form's name title
-  const customized = JSON.parse(JSON.stringify(patientSearchSchema));
-  customized.pages[0].elements[0].title = 'Surname (customized)';
-  const put = await request.put('/api/forms/patient-search', { data: customized });
+  // The patient list uses Filter. Registration is still an authored schema rendered from SQLite.
+  const customized = JSON.parse(JSON.stringify(patientRegistrationSchema));
+  customized.pages[0].elements[0].title = 'Given name (customized)';
+  const put = await request.put('/api/forms/patient-registration', { data: customized });
   expect(put.ok()).toBeTruthy();
 
-  await page.goto('/');
-  await expect(page.getByText('Surname (customized)')).toBeVisible();
+  await page.goto('/register');
+  await expect(page.getByText('Given name (customized)')).toBeVisible();
 
-  // Removing the override restores the default schema
-  await request.delete('/api/forms/patient-search');
+  await request.delete('/api/forms/patient-registration');
   await page.reload();
-  await expect(page.getByText('Surname (customized)')).toHaveCount(0);
+  await expect(page.getByText('Given name (customized)')).toHaveCount(0);
 });
 
 test('saving a form in the Survey Creator persists the schema to SQLite', async ({ page, request }) => {
